@@ -1,0 +1,64 @@
+# GraphQL Schema — сервис управления клиентскими данными (client-info)
+# Эквивалент REST API из Swagger контракта; один запрос покрывает несколько ресурсов без overfetching.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """
+  Получить клиента по ID. Позволяет запросить только нужные поля и вложенные ресурсы
+  (документы, родственники) в одном запросе — замена GET /clients/{id},
+  GET /clients/{id}/documents, GET /clients/{id}/relatives.
+  """
+  client(id: ID!): Client
+}
+
+"""
+Клиент. Соответствует definitions.Client в Swagger.
+В карточке клиента может быть до сотен атрибутов — в запросе указывают только нужные поля.
+Вложенные списки documents и relatives загружаются по требованию (один round-trip).
+"""
+type Client {
+  id: ID!
+  """ФИО или имя"""
+  name: String
+  """Возраст"""
+  age: Int
+  """
+  Список документов клиента. Соответствует GET /clients/{id}/documents.
+  Запрашивается только при указании в запросе.
+  """
+  documents: [Document!]
+  """
+  Родственники клиента. Соответствует GET /clients/{id}/relatives.
+  Запрашивается только при указании в запросе.
+  """
+  relatives: [Relative!]
+}
+
+"""
+Документ клиента. Соответствует definitions.Document в Swagger.
+"""
+type Document {
+  id: ID!
+  """Тип документа (паспорт, ВУ и т.д.)"""
+  type: String
+  """Номер документа"""
+  number: String
+  """Дата выдачи (ISO 8601 или строка)"""
+  issueDate: String
+  """Дата окончания срока действия"""
+  expiryDate: String
+}
+
+"""
+Родственник клиента. Соответствует definitions.Relative в Swagger.
+"""
+type Relative {
+  id: ID!
+  """Тип родства"""
+  relationType: String
+  name: String
+  age: Int
+}
